@@ -1,0 +1,40 @@
+# Quaternion multiplication c = a*b (a = a0 + a1 i + a2 j + a3 k, ij = k), dyadic-gate model
+# source: codex (quaternion_r9_dyadic.txt)
+# verifier: /hdd/math/project-cd-tr/quaternions/dyadic/algorithms/quat_dyadic_r9.txt: CORRECT  r=9  dyadic gates=23  total=32  (binary adds=23, shift factors=3; shifts-counted total would be 35)
+# weighted binary gates (x +- 2y or x +- y/2): 3; unary scalings: 0
+ag1 = a2 + a1
+ag2 = a3 + a0
+ag3 = a3 - a2
+ag4 = ag2 - ag1
+ag5 = -ag4 + 2*ag3
+bg1 = b1 + b0
+bg2 = b2 + b0
+bg3 = b3 - b1
+bg4 = b3 + b2
+bg5 = bg3 - bg2
+m0 = ag3 * bg5
+m1 = a2 * b3
+m2 = a1 * b0
+m3 = ag5 * bg1
+m4 = a0 * b1
+m5 = a3 * b2
+m6 = ag1 * bg2
+m7 = ag2 * bg3
+m8 = ag4 * bg4
+og0 = -m1 - m4
+og1 = -m5 - og0
+og2 = m2 + og1
+og3 = m7 + 2*m4
+og4 = m6 - m2
+og5 = og4 + og1
+og6 = -m0 + 2*og0
+og7 = og3 + og5
+og8 = og7 + og6
+c3 = og8
+og9 = m8 - og3
+og10 = og9 + og5
+c2 = og10
+c1 = og2
+og11 = -m3 + og2
+og12 = og11 + og6
+c0 = og12

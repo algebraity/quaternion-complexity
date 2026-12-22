@@ -1,0 +1,10 @@
+# u x v : 6 products, 3 subtractions (optimal total 9)
+m1 = u2 * v3
+m2 = u3 * v2
+m3 = u3 * v1
+m4 = u1 * v3
+m5 = u1 * v2
+m6 = u2 * v1
+o0 = m1 - m2
+o1 = m3 - m4
+o2 = m5 - m6

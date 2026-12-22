@@ -1,0 +1,6 @@
+# u.v : 3 products, 2 additions (optimal, total 5)
+m1 = u1 * v1
+m2 = u2 * v2
+m3 = u3 * v3
+s = m1 + m2
+o0 = s + m3

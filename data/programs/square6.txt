@@ -1,0 +1,13 @@
+# map: square
+# q^2 with m = 6 products, A = 4, S = 1  (T = 11)
+d  = 2*a0          # scalar mult
+s  = a0 + a1
+t  = a0 - a1
+p1 = s * t         # a0^2 - a1^2
+p2 = a2 * a2
+p3 = a3 * a3
+u  = p1 - p2
+c0 = u - p3
+c1 = d * a1
+c2 = d * a2
+c3 = d * a3

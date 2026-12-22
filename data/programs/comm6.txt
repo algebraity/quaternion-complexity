@@ -1,0 +1,11 @@
+# commutator pq - qp = 2 (Im p) x (Im q): 6 products, 3 weighted subtractions 2y - 2z (optimal total 9)
+# inputs p = u1 + u2 i + u3 j + u4 k, q likewise; the real parts u1, v1 are not used
+m1 = u3 * v4
+m2 = u4 * v3
+m3 = u4 * v2
+m4 = u2 * v4
+m5 = u2 * v3
+m6 = u3 * v2
+o0 = 2*m1 - 2*m2
+o1 = 2*m3 - 2*m4
+o2 = 2*m5 - 2*m6

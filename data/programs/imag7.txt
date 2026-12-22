@@ -1,0 +1,20 @@
+# imaginary quaternion product with 7 products: 11 additions (0 weighted), 0 scalings, total 18
+# output factors on e0, e1 (x2), e2, e3, e0 - e2, e0 + e3  (K_W = 2)
+a1 = u1 - u3
+a2 = u1 - u2
+b1 = v1 - v3
+b2 = v1 - v2
+x = v2 + v3
+b3 = v1 + x           # v1 + v2 + v3
+p0 = u1 * b3
+p1 = a1 * v3
+p2 = u3 * b1
+p3 = a2 * v2
+p4 = u2 * b2
+p5 = u2 * v3
+p6 = u3 * v2
+r = p1 + p3
+o0 = r - p0
+o1 = p5 - p6
+o2 = p2 - p1
+o3 = p3 - p4

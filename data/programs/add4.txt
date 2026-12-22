@@ -1,0 +1,6 @@
+# map: add
+# q + p : 4 additions, optimal (T = 4)
+c0 = a0 + b0
+c1 = a1 + b1
+c2 = a2 + b2
+c3 = a3 + b3

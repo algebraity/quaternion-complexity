@@ -1,0 +1,24 @@
+# map: rot_unit
+# R(q) for |q| = 1 (promise), constant 1 available: m = 9, A = 11 (all weighted), T = 20
+# diagonal network found by the exhaustive search (unit_search.py): 5 gates
+X  = a1 * a1
+Y  = a2 * a2
+Z  = a3 * a3
+xy = a1 * a2
+wz = a0 * a3
+xz = a1 * a3
+wy = a0 * a2
+yz = a2 * a3
+wx = a0 * a1
+r01 = 2*xy - 2*wz
+r10 = 2*xy + 2*wz
+r02 = 2*wy + 2*xz
+r20 = 2*xz - 2*wy
+r12 = 2*yz - 2*wx
+r21 = 2*yz + 2*wx
+g1  = X - one/2
+t   = 2*g1 + 2*Z      # 2x^2 + 2z^2 - 1 = -R11 on the sphere
+r11 = -t
+g2  = t/2 - X         # z^2 - 1/2
+r00 = -2*g2 - 2*Y
+r22 = -2*g1 - 2*Y

@@ -1,0 +1,36 @@
+# Quaternion multiplication c = a*b (a = a0 + a1 i + a2 j + a3 k, ij = k), dyadic-gate model
+# source: codex (quaternion_r12_dyadic.txt)
+# verifier: /hdd/math/project-cd-tr/quaternions/dyadic/algorithms/quat_dyadic_r12.txt: CORRECT  r=12  dyadic gates=16  total=28  (binary adds=16, shift factors=0; shifts-counted total would be 28)
+# weighted binary gates (x +- 2y or x +- y/2): 0; unary scalings: 0
+s1 = a3 - a2
+s2 = a1 + a0
+t1 = b3 - b2
+t2 = b1 + b0
+m1 = a3 * b2
+m2 = a3 * b1
+m3 = a2 * b3
+m4 = a2 * b0
+m5_l = -s1
+m5_r = -t1
+m5 = m5_l * m5_r
+m6_l = -s1
+m6 = m6_l * t2
+m7 = a1 * b2
+m8 = a1 * b1
+m9 = a0 * b3
+m10 = a0 * b0
+m11_r = -t1
+m11 = s2 * m11_r
+m12 = s2 * t2
+q1 = -m1 - m8
+q2 = m3 - m10
+q3 = m4 + m9
+q4 = -m2 + m7
+c3_1 = -m6 + q4
+c3 = c3_1 + q3
+c2_1 = m11 - q4
+c2 = c2_1 + q3
+c1_1 = m12 + q2
+c1 = c1_1 + q1
+c0_1 = -m5 - q2
+c0 = c0_1 + q1

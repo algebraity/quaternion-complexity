@@ -1,0 +1,41 @@
+# Quaternion multiplication c = a*b (a = a0 + a1 i + a2 j + a3 k, ij = k), dyadic-gate model
+# source: codex (octonion-algorithms/notes/quaternion_r8_dyadic.txt)
+# verifier: /hdd/math/project-cd-tr/quaternions/dyadic/algorithms/quat_dyadic_r8.txt: CORRECT  r=8  dyadic gates=25  total=33  (binary adds=25, shift factors=6; shifts-counted total would be 39)
+# weighted binary gates (x +- 2y or x +- y/2): 6; unary scalings: 0
+ag1 = a2 - a0
+ag2 = a2 + a1
+ag3 = a3 + a0
+ag4 = a3 - a1
+ag5 = ag1 + ag4
+ag6 = ag5 + 2*a0
+ag7 = ag5 + 2*a1
+bg1 = b1 - b0
+bg2 = b2 + b0
+bg3 = b3 + b1
+bg4 = b3 - b2
+bg5 = bg1 + bg4
+bg6 = bg5 + 2*b0
+bg7 = -bg5 + 2*b3
+m0 = a3 * bg3
+m1 = a2 * bg2
+m2 = ag4 * bg1
+m3 = ag2 * bg7
+m4 = ag3 * bg6
+m5 = ag1 * bg4
+m6 = ag6 * b0
+m7 = ag7 * b3
+og0 = m1 + m0
+og1 = -m7 + og0
+og2 = -m6 + og0
+og3 = m3 + og1
+og4 = og3 - m2
+og5 = og4 - 2*m1
+c3 = og5
+og6 = og1 + m5
+c2 = og6
+og7 = m4 + m5
+og8 = og7 + og2
+og9 = og8 - 2*m0
+c1 = og9
+og10 = m2 - og2
+c0 = og10

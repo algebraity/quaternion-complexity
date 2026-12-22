@@ -1,0 +1,8 @@
+# <p,q> = sum p_i q_i in R^4 : 4 products, 3 additions (optimal, total 7)
+m1 = u1 * v1
+m2 = u2 * v2
+m3 = u3 * v3
+m4 = u4 * v4
+s = m1 + m2
+t = m3 + m4
+o0 = s + t

@@ -1,0 +1,9 @@
+# map: norm
+# |q|^2 with m = 4, A = 3 (T = 7), optimal
+p0 = a0 * a0
+p1 = a1 * a1
+p2 = a2 * a2
+p3 = a3 * a3
+u  = p0 + p1
+v  = p2 + p3
+n  = u + v

@@ -1,0 +1,15 @@
+# commutator with 5 products: the rank-5 cross-product program, factor 2 put into the output gates
+# (8 additions, all weighted, 0 scalings; optimal for m=5, total 13)
+a1 = u2 - u3
+a2 = -a1 - u4
+b1 = v3 - v4
+b2 = b1 - v2
+m1 = u2 * v4
+m2 = u4 * v2
+m3 = u3 * b2
+m4 = a2 * v3
+m5 = a1 * b1
+s = 2*m1 + 2*m5
+o0 = s + 2*m4
+o1 = 2*m2 - 2*m1
+o2 = s + 2*m3

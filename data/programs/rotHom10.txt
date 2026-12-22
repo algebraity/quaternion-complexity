@@ -1,0 +1,24 @@
+# map: rot_hom
+# |q|^2 R(q): m = 10, A = 12 (6 weighted), S = 0, T = 22
+W  = a0 * a0
+X  = a1 * a1
+Y  = a2 * a2
+Z  = a3 * a3
+xy = a1 * a2
+wz = a0 * a3
+xz = a1 * a3
+wy = a0 * a2
+yz = a2 * a3
+wx = a0 * a1
+r01 = 2*xy - 2*wz
+r10 = 2*xy + 2*wz
+r02 = 2*wy + 2*xz
+r20 = 2*xz - 2*wy
+r12 = 2*yz - 2*wx
+r21 = 2*yz + 2*wx
+g1 = W - X
+g2 = Y - Z
+r11 = g1 + g2
+r22 = g1 - g2
+h   = W - Z
+r00 = 2*h - r11

@@ -1,0 +1,27 @@
+# map: rot_hom
+# |q|^2 R(q) with the minimum m = 9: A = 15 (2 weighted), S = 0, T = 24
+f1 = a0 + a1
+f2 = a0 - a1
+f3 = a2 + a3
+f4 = a2 - a3
+f5 = f1 + f3
+f6 = f1 - f3
+P1 = f2 * f1
+P2 = f4 * f3
+P3 = f1 * f3
+P4 = f2 * f4
+P5 = f1 * f4
+P6 = f2 * f3
+M1 = a2 * a3
+M2 = a0 * a1
+P9 = f5 * f6
+r10 = P3 - P4
+r02 = P3 + P4
+r01 = P5 - P6
+t   = P5 + P6
+r20 = -t
+r12 = 2*M1 - 2*M2
+r21 = 2*M1 + 2*M2
+r11 = P1 + P2
+r22 = P1 - P2
+r00 = P9 + r12

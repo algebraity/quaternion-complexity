@@ -1,0 +1,19 @@
+# imaginary quaternion product with 8 products: Gauss block on (u1,u2)x(v1,v2) + 5 coordinate products
+# 8 additions, 0 scalings (optimal for m=8, total 16)
+a = u1 + u2
+b = v1 - v2
+p = u1 * v1
+q = u2 * v2
+s = a * b
+m3 = u3 * v3
+m1 = u2 * v3
+m2 = u3 * v2
+m4 = u3 * v1
+m5 = u1 * v3
+d = p + q
+e = d + m3
+o0 = -e
+o1 = m1 - m2
+o2 = m4 - m5
+t = p - q
+o3 = t - s
