@@ -25,3 +25,11 @@ import QuaternionComplexity.Exact
 import QuaternionComplexity.Rot.Exact
 import QuaternionComplexity.Hamilton.Prices
 import QuaternionComplexity.TensorRank
+import QuaternionComplexity.Split.Front
+import QuaternionComplexity.Inner.Basic
+import QuaternionComplexity.Inner.Units
+import QuaternionComplexity.Inner.Base
+import QuaternionComplexity.Inner.Lower
+import QuaternionComplexity.Inner.Bounds
+import QuaternionComplexity.Division.Inverse
+import QuaternionComplexity.Division.Sandwich

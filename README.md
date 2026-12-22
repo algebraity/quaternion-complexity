@@ -1,11 +1,14 @@
 # quaternion-complexity
 
-This repository determines, with complete Lean proofs, the least number of multiplications and additions needed to multiply two quaternions, and answers the same question for the other basic quaternion operations. Counting multiplications alone, with additions free, the least number is the tensor rank ([Bürgisser, Clausen, and Shokrollahi](https://doi.org/10.1007/978-3-662-03338-8), Chapter 14), and for multiplication its value is classical: [Howell and Lafon](https://hdl.handle.net/1813/6458) gave an algorithm with eight multiplications and proved that eight are necessary over noncommutative coefficient rings, and [de Groote](https://doi.org/10.1016/0304-3975(78)90045-2) (Proposition 1.7) proved that eight are necessary over the real numbers. This repository formalizes that lower bound over every ordered field and goes on to count additions as well, in a model of division-free circuits whose additions may also double or halve a value. All of the following results are presented with complete Lean proofs:
+This repository determines, with complete Lean proofs, the least number of multiplications and additions needed to multiply two quaternions, and answers the same question for the other basic quaternion operations. Counting multiplications alone, with additions free, the least number is the tensor rank ([Bürgisser, Clausen, and Shokrollahi](https://doi.org/10.1007/978-3-662-03338-8), Chapter 14), and for multiplication its value is classical: [Howell and Lafon](https://hdl.handle.net/1813/6458) gave an algorithm with eight multiplications and proved that eight are necessary over noncommutative coefficient rings, and [de Groote](https://doi.org/10.1016/0304-3975(78)90045-2) (Proposition 1.7) proved that eight are necessary over the real numbers. This repository formalizes that lower bound over every field in which −1 is not a sum of two squares, determines the rank over the remaining fields of characteristic other than two, and goes on to count additions as well, in a model of division-free circuits whose additions may also double or halve a value. All of the following results are presented with complete Lean proofs:
 
 - Over every ordered field the tensor ranks are 8 for multiplication, 5 for the cross product, 3 for the dot product of pure quaternions, 6 for the product of pure quaternions, 5 for the commutator and 4 for the dot product of arbitrary quaternions. The last five ranks are also classified over every field.
+- Over every field of characteristic other than two, the tensor rank of quaternion multiplication is 7 when −1 is a sum of two squares, as over ℂ and every finite field, and 8 otherwise.
+- Over every ordered field, the tensor rank of the quaternionic inner product of n pairs lies between 7n and 8n.
 - Over every field of characteristic zero, the pairs of products and additions with which a circuit can multiply two quaternions have the Pareto front (8,25), (9,23), (10,21), (11,19), (12,16), (15,15), and (16,12), so 28 operations in total are necessary and sufficient.
 - The least number of additions is determined at every exact number of products, and so is the cheapest computation for any positive prices of a product and an addition.
 - Conjugation, addition, the squared norm, the dot products in dimensions three and four, squaring, the cross product, the commutator, the product of two pure quaternions, and the rotation matrices of unit and of arbitrary quaternions have exact Pareto fronts as well.
+- In circuits that may also divide, inverting a real quaternion takes exactly 11 operations, and the sandwich product q v q̄ of a quaternion with a pure quaternion takes between 9 and 36.
 
 ## Main results
 
@@ -28,13 +31,19 @@ and the tensor rank of quaternion multiplication over F is the least length of a
 
 [`HasTensorRank F f r`](lean/QuaternionComplexity/TensorRank/Basic.lean) means that `r` is the least length of an unrestricted linear-form decomposition of the bilinear map `f`. [Pure quaternions](lean/QuaternionComplexity/TensorRank/Quaternion.lean) form the kernel of the real coordinate in Mathlib's `ℍ[F]`. Their full product retains both the negative dot product and the cross product. For the commutator the rank is unchanged if both inputs are pure or if the zero real coordinate is discarded.
 
-[`QuaternionComplexity.tensorRanks_field`](lean/QuaternionComplexity/TensorRank.lean) classifies the five maps after multiplication over any field. The dot products and cross product retain the ranks above. The commutator has rank 0 in characteristic two and 5 otherwise. The product of pure inputs has rank 5 exactly when $2\ne0$ and $u^2+v^2=-1$ has a solution in the field. Its rank is 6 otherwise. In particular, `pureProduct_tensorRank_complex` gives rank 5 over ℂ. The [proof guide](lean/TensorRanks.md) explains both ranks and the [Lean examples](lean/TensorRankExamples.lean) cover the real, rational, complex, and finite field cases.
+[`QuaternionComplexity.tensorRanks_field`](lean/QuaternionComplexity/TensorRank.lean) classifies the five maps after multiplication over any field. The dot products and cross product retain the ranks above. The commutator has rank 0 in characteristic two and 5 otherwise. The product of pure inputs has rank 5 exactly when $2\ne0$ and $u^2+v^2=-1$ has a solution in the field. Its rank is 6 otherwise. In particular, `pureProduct_tensorRank_complex` gives rank 5 over ℂ. The [Lean examples](lean/TensorRankExamples.lean) cover the real, rational, complex, and finite field cases.
+
+[`QuaternionComplexity.hamilton_tensorRank_field`](lean/QuaternionComplexity/Split/Front.lean) classifies multiplication itself over every field F in which 2 ≠ 0. When −1 = u² + v² in F, the quaternions are isomorphic to the 2 × 2 matrices, so that Strassen's algorithm gives seven terms, and [`QuaternionComplexity.matrix_two_tensorRank`](lean/QuaternionComplexity/Split/Strassen.lean) shows that 2 × 2 matrix multiplication has rank 7 over every field, following the substitution argument of [Bläser, Christandl, and Zuiddam](https://arxiv.org/abs/1705.09652). Otherwise the sum of four squares is anisotropic, and the argument behind Theorem 1, which uses the order only through this property, gives rank 8.
+
+[`QuaternionComplexity.quaternionInner_tensorRank_ordered`](lean/QuaternionComplexity/Inner/Bounds.lean) bounds the rank of the quaternionic inner product (p, q) ↦ p̄₁q₁ + ⋯ + p̄ₙqₙ between 7n and 8n over every ordered field. The upper bound repeats the eight-term formula, and the lower bound follows Shitov's argument for the 2 × 2 by 2 × m matrix product, as restated by [Yang](https://arxiv.org/abs/2609.14393) (Section 2), after a change of scalars to the algebraic closure.
 
 The second theorem counts additions as well as products. A bilinear circuit computes a linear stage from each of its two inputs, forms each product from one wire of the first stage and one wire of the second, and computes its outputs from the products in a final linear stage, where every stage is built from gates a x + b y whose weights a and b are taken from ±1, ±2, and ±1/2, and each gate counts as one addition. The next section describes the model in full.
 
 **Theorem 2** (`QuaternionComplexity.hamilton_front` in [Hamilton/Front.lean](lean/QuaternionComplexity/Hamilton/Front.lean)). Over every field of characteristic zero, a bilinear circuit with at most p products and at most g additions computes quaternion multiplication exactly when, for one of the pairs (8,25), (9,23), (10,21), (11,19), (12,16), (15,15), and (16,12), p is at least its first entry and g is at least its second.
 
-Both theorems depend only on the axioms `propext`, `Classical.choice`, and `Quot.sound`. Their upper bounds are explicit decompositions and circuits, which Lean checks on all inputs, and their lower bounds range over every decomposition and every circuit of the model, including circuits with repeated products, unused wires, and cancellations.
+**Theorem 3** ([`QuaternionComplexity.inverse_11`](lean/QuaternionComplexity/Division/Inverse.lean) and [`QuaternionComplexity.sandwich_total`](lean/QuaternionComplexity/Division/Sandwich.lean)). In the circuits of [Division/Model.lean](lean/QuaternionComplexity/Division/Model.lean), which also divide one wire by another at a cost of one operation and are run on real rational functions, inverting a quaternion takes exactly 11 operations, with four products, three additions, and four divisions, and the sandwich product q v q̄ takes at least 9 and at most 36 operations.
+
+These theorems depend only on the axioms `propext`, `Classical.choice`, and `Quot.sound`. Their upper bounds are explicit decompositions and circuits, which Lean checks on all inputs, and their lower bounds range over every decomposition and every circuit of the model, including circuits with repeated products, unused wires, and cancellations.
 
 ## The circuit model
 
@@ -97,6 +106,9 @@ The front also settles the total cost and the cost under any prices. A total of 
 | [Model.lean](lean/QuaternionComplexity/Model.lean), [Maps.lean](lean/QuaternionComplexity/Maps.lean), [Coordinates.lean](lean/QuaternionComplexity/Coordinates.lean) | The circuit model, the operations, and their agreement with Mathlib's quaternions |
 | [TensorRank.lean](lean/QuaternionComplexity/TensorRank.lean), [Hamilton/Ordered.lean](lean/QuaternionComplexity/Hamilton/Ordered.lean) | The tensor rank of multiplication over ordered fields |
 | [TensorRank/](lean/QuaternionComplexity/TensorRank) | The other five bilinear ranks over arbitrary fields |
+| [Split/](lean/QuaternionComplexity/Split) | The rank of multiplication over every field of characteristic other than two, and the rank of 2 × 2 matrix multiplication |
+| [Inner/](lean/QuaternionComplexity/Inner) | The bounds on the rank of the quaternionic inner product |
+| [Division/](lean/QuaternionComplexity/Division) | The circuit model with divisions, the inverse, and the sandwich product |
 | [Hamilton/](lean/QuaternionComplexity/Hamilton), [Eight/](lean/QuaternionComplexity/Eight), [Eleven/](lean/QuaternionComplexity/Eleven), [High/](lean/QuaternionComplexity/High), [Residue/](lean/QuaternionComplexity/Residue), [Shape/](lean/QuaternionComplexity/Shape), [Slice/](lean/QuaternionComplexity/Slice), [Slab/](lean/QuaternionComplexity/Slab) | The multiplication front, the exact counts, and their finite certificates |
 | [Imag/](lean/QuaternionComplexity/Imag), [Cross/](lean/QuaternionComplexity/Cross), [Square/](lean/QuaternionComplexity/Square), [Rot/](lean/QuaternionComplexity/Rot), [Hom/](lean/QuaternionComplexity/Hom) | The other operations |
 | [Witness/](lean/QuaternionComplexity/Witness) | The 27 explicit circuits behind the upper bounds |
@@ -124,13 +136,9 @@ for g in generate imag_certificate residue_certificate shape_certificate slice_c
 done
 ```
 
-## Verification of the tensor rank extension
-
-A clean build with the extended Theorem 1 checked 291 library modules. The audit covered 8,239 declarations, including 6,353 theorems, and all 492 named reports listed only standard axioms. All six generators reproduced their files. The 21 [examples](lean/TensorRankExamples.lean) compiled with warnings treated as errors. The earlier build record below predates the additional ranks.
-
 ## Verification status
 
-On 22 December 2026 a clean build compiled all 286 modules of the library. The audit found only `propext`, `Classical.choice`, and `Quot.sound` among the axioms of all 8,123 declarations and in all 443 named reports, Lean's kernel checker replayed the library and its imports from an empty environment, and the six generators reproduced every generated module.
+On 22 December 2026 the library, with all 307 of its modules, was built and checked. The audit found only `propext`, `Classical.choice`, and `Quot.sound` among the axioms of all 8,768 declarations and in all 530 named reports, Lean's kernel checker replayed the library and its imports from an empty environment, the six generators reproduced every generated module, and the 21 [examples](lean/TensorRankExamples.lean) compiled with warnings treated as errors.
 
 The results were formalized in Lean, and this repository organized, by the AI models GPT-6.3 Astra and Claude Opus 5.5.
 
