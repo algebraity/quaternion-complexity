@@ -2,7 +2,7 @@
 
 This repository determines, with complete Lean proofs, the least number of multiplications and additions needed to multiply two quaternions, and answers the same question for the other basic quaternion operations. Counting multiplications alone, with additions free, the least number is the tensor rank ([Bürgisser, Clausen, and Shokrollahi](https://doi.org/10.1007/978-3-662-03338-8), Chapter 14), and for multiplication its value is classical: [Howell and Lafon](https://hdl.handle.net/1813/6458) gave an algorithm with eight multiplications and proved that eight are necessary over noncommutative coefficient rings, and [de Groote](https://doi.org/10.1016/0304-3975(78)90045-2) (Proposition 1.7) proved that eight are necessary over the real numbers. This repository formalizes that lower bound over every ordered field and goes on to count additions as well, in a model of division-free circuits whose additions may also double or halve a value. All of the following results are presented with complete Lean proofs:
 
-- The tensor rank of quaternion multiplication is 8 over the real numbers and over every ordered field.
+- Over every ordered field the tensor ranks are 8 for multiplication, 5 for the cross product, 3 for the dot product of pure quaternions, 6 for the product of pure quaternions, 5 for the commutator and 4 for the dot product of arbitrary quaternions. The last five ranks are also classified over every field.
 - Over every field of characteristic zero, the pairs of products and additions with which a circuit can multiply two quaternions have the Pareto front (8,25), (9,23), (10,21), (11,19), (12,16), (15,15), and (16,12), so 28 operations in total are necessary and sufficient.
 - The least number of additions is determined at every exact number of products, and so is the cheapest computation for any positive prices of a product and an addition.
 - Conjugation, addition, the squared norm, the dot products in dimensions three and four, squaring, the cross product, the commutator, the product of two pure quaternions, and the rotation matrices of unit and of arbitrary quaternions have exact Pareto fronts as well.
@@ -15,7 +15,20 @@ Write `ℍ[F]` for Mathlib's quaternions over a field F. A decomposition of leng
 
 and the tensor rank of quaternion multiplication over F is the least length of a decomposition, as `QuaternionComplexity.HasDecomposition` in [TensorRank.lean](lean/QuaternionComplexity/TensorRank.lean) states.
 
-**Theorem 1** (`QuaternionComplexity.tensorRank_real` in [TensorRank.lean](lean/QuaternionComplexity/TensorRank.lean)). The tensor rank of quaternion multiplication over the real numbers is 8. More generally, `QuaternionComplexity.tensorRank_ordered` proves that it is 8 over every ordered field, including the rational numbers.
+**Theorem 1** ([`QuaternionComplexity.tensorRanks_real` and `QuaternionComplexity.tensorRanks_ordered`](lean/QuaternionComplexity/TensorRank.lean)). The following ranks hold over the reals and every ordered field, including the rationals. The multiplication statements `tensorRank_real` and `tensorRank_ordered` are also available separately.
+
+| Bilinear map | Tensor rank | Lean theorem |
+| :-- | --: | :-- |
+| Quaternion multiplication | 8 | `tensorRank_ordered` |
+| Cross product of pure quaternions | 5 | `pureCross_tensorRank` |
+| Dot product of pure quaternions | 3 | `pureDot_tensorRank` |
+| Product of pure quaternions, all four coordinates | 6 | `pureProduct_tensorRank` |
+| Commutator | 5 | `quaternionCommutator_tensorRank` |
+| Dot product of quaternions | 4 | `quaternionDot_tensorRank` |
+
+[`HasTensorRank F f r`](lean/QuaternionComplexity/TensorRank/Basic.lean) means that `r` is the least length of an unrestricted linear-form decomposition of the bilinear map `f`. [Pure quaternions](lean/QuaternionComplexity/TensorRank/Quaternion.lean) form the kernel of the real coordinate in Mathlib's `ℍ[F]`. Their full product retains both the negative dot product and the cross product. For the commutator the rank is unchanged if both inputs are pure or if the zero real coordinate is discarded.
+
+[`QuaternionComplexity.tensorRanks_field`](lean/QuaternionComplexity/TensorRank.lean) classifies the five maps after multiplication over any field. The dot products and cross product retain the ranks above. The commutator has rank 0 in characteristic two and 5 otherwise. The product of pure inputs has rank 5 exactly when $2\ne0$ and $u^2+v^2=-1$ has a solution in the field. Its rank is 6 otherwise. In particular, `pureProduct_tensorRank_complex` gives rank 5 over ℂ. The [proof guide](lean/TensorRanks.md) explains both ranks and the [Lean examples](lean/TensorRankExamples.lean) cover the real, rational, complex, and finite field cases.
 
 The second theorem counts additions as well as products. A bilinear circuit computes a linear stage from each of its two inputs, forms each product from one wire of the first stage and one wire of the second, and computes its outputs from the products in a final linear stage, where every stage is built from gates a x + b y whose weights a and b are taken from ±1, ±2, and ±1/2, and each gate counts as one addition. The next section describes the model in full.
 
@@ -25,7 +38,7 @@ Both theorems depend only on the axioms `propext`, `Classical.choice`, and `Quot
 
 ## The circuit model
 
-Every result after Theorem 1 counts operations in one model of division-free circuits, defined in [Model.lean](lean/QuaternionComplexity/Model.lean). A gate computes a x + b y, where the weights a and b are chosen independently from ±1, ±2, and ±1/2 and x and y may be the same wire, so that a single gate can also double or halve a value, while copying a wire, selecting outputs, and changing signs are free. [Maps.lean](lean/QuaternionComplexity/Maps.lean) fixes the coordinates of each operation in the order 1, i, j, k, and [Coordinates.lean](lean/QuaternionComplexity/Coordinates.lean) proves that these maps agree with Mathlib's quaternions; for multiplication, `QuaternionComplexity.hamilton_iff_mul` restates the circuit condition for circuits run on `ℍ[F]`.
+The circuit results count operations in one model of division-free circuits, defined in [Model.lean](lean/QuaternionComplexity/Model.lean). A gate computes a x + b y, where the weights a and b are chosen independently from ±1, ±2, and ±1/2 and x and y may be the same wire, so that a single gate can also double or halve a value, while copying a wire, selecting outputs, and changing signs are free. [Maps.lean](lean/QuaternionComplexity/Maps.lean) fixes the coordinates of each operation in the order 1, i, j, k, and [Coordinates.lean](lean/QuaternionComplexity/Coordinates.lean) proves that these maps agree with Mathlib's quaternions; for multiplication, `QuaternionComplexity.hamilton_iff_mul` restates the circuit condition for circuits run on `ℍ[F]`.
 
 The operations use four kinds of circuit, which differ in what a product may multiply and on which inputs the circuit must be correct:
 
@@ -83,6 +96,7 @@ The front also settles the total cost and the cost under any prices. A total of 
 | [lean/QuaternionComplexity/](lean/QuaternionComplexity) | The Lean library, imported as a whole by [QuaternionComplexity.lean](lean/QuaternionComplexity.lean) |
 | [Model.lean](lean/QuaternionComplexity/Model.lean), [Maps.lean](lean/QuaternionComplexity/Maps.lean), [Coordinates.lean](lean/QuaternionComplexity/Coordinates.lean) | The circuit model, the operations, and their agreement with Mathlib's quaternions |
 | [TensorRank.lean](lean/QuaternionComplexity/TensorRank.lean), [Hamilton/Ordered.lean](lean/QuaternionComplexity/Hamilton/Ordered.lean) | The tensor rank of multiplication over ordered fields |
+| [TensorRank/](lean/QuaternionComplexity/TensorRank) | The other five bilinear ranks over arbitrary fields |
 | [Hamilton/](lean/QuaternionComplexity/Hamilton), [Eight/](lean/QuaternionComplexity/Eight), [Eleven/](lean/QuaternionComplexity/Eleven), [High/](lean/QuaternionComplexity/High), [Residue/](lean/QuaternionComplexity/Residue), [Shape/](lean/QuaternionComplexity/Shape), [Slice/](lean/QuaternionComplexity/Slice), [Slab/](lean/QuaternionComplexity/Slab) | The multiplication front, the exact counts, and their finite certificates |
 | [Imag/](lean/QuaternionComplexity/Imag), [Cross/](lean/QuaternionComplexity/Cross), [Square/](lean/QuaternionComplexity/Square), [Rot/](lean/QuaternionComplexity/Rot), [Hom/](lean/QuaternionComplexity/Hom) | The other operations |
 | [Witness/](lean/QuaternionComplexity/Witness) | The 27 explicit circuits behind the upper bounds |
@@ -92,14 +106,15 @@ The front also settles the total cost and the cost under any prices. A total of 
 
 ## Checking the proofs
 
-The proofs are checked with Lean 4.35.0, pinned in [lean-toolchain](lean-toolchain), against Mathlib v4.35.0 (commit `56a005855ea17e0b0958f73ec801ae140b0a1679`), as required by [lakefile.toml](lakefile.toml). From the repository root, the first of the following commands fetches the compiled Mathlib, and the second builds the library, requires it to import every module, runs the audit in [Audit.lean](lean/Audit.lean), which must find only the three standard axioms, and finally replays the whole library in Lean's kernel checker from an empty environment:
+The proofs are checked with Lean 4.35.0, pinned in [lean-toolchain](lean-toolchain), against Mathlib v4.35.0 (commit `56a005855ea17e0b0958f73ec801ae140b0a1679`), as required by [lakefile.toml](lakefile.toml). From the repository root, fetch the compiled Mathlib, check the library, and run the tensor rank examples. The checker verifies that the library imports every module, runs the [axiom audit](lean/Audit.lean), and replays the whole library in Lean's kernel from an empty environment.
 
 ```sh
 lake exe cache get
 python3 code/check_lean.py --replay
+lake env lean -DwarningAsError=true lean/TensorRankExamples.lean
 ```
 
-<!-- RUNTIME -->
+With one Lean worker, the clean build takes about 40 minutes and the audit and the kernel replay about 30 minutes more, and each step reaches a peak memory use of about 4.5 GB.
 
 Six Python programs, which need only the standard library, generate the circuit modules from [data/programs](data/programs) and the certificate modules from their own tables. They lie outside the proofs, since Lean checks every module they generate, and each of the following commands regenerates its modules in memory and fails if any differs from the committed file:
 
@@ -109,9 +124,13 @@ for g in generate imag_certificate residue_certificate shape_certificate slice_c
 done
 ```
 
+## Verification of the tensor rank extension
+
+A clean build with the extended Theorem 1 checked 291 library modules. The audit covered 8,239 declarations, including 6,353 theorems, and all 492 named reports listed only standard axioms. All six generators reproduced their files. The 21 [examples](lean/TensorRankExamples.lean) compiled with warnings treated as errors. The earlier build record below predates the additional ranks.
+
 ## Verification status
 
-<!-- STATUS -->
+On 22 December 2026 a clean build compiled all 286 modules of the library. The audit found only `propext`, `Classical.choice`, and `Quot.sound` among the axioms of all 8,123 declarations and in all 443 named reports, Lean's kernel checker replayed the library and its imports from an empty environment, and the six generators reproduced every generated module.
 
 The results were formalized in Lean, and this repository organized, by the AI models GPT-6.3 Astra and Claude Opus 5.5.
 

@@ -1,12 +1,10 @@
-import QuaternionComplexity.Hamilton.Ordered
-import QuaternionComplexity.Coordinates
+import QuaternionComplexity.TensorRank.Quaternion
 import QuaternionComplexity.Witness.Mul8
-import Mathlib.Basic.Real.Basic
+import Mathlib.Basic.Complex.Basic
 
-/-! The tensor rank of quaternion multiplication, stated for Mathlib's
-quaternions. Over every ordered field, including ℝ and ℚ, the least number of
-terms in a decomposition is eight: the program `Witness.mul8` gives eight terms,
-and `Ordered.hamilton_rank` excludes fewer. -/
+/-! Exact ranks for quaternion multiplication and the five other bilinear
+operations. The multiplication statements retain the `HasDecomposition` API of
+`quaternion-complexity`. All six use the same unrestricted linear forms. -/
 namespace QuaternionComplexity
 open Quaternion
 noncomputable section
@@ -15,53 +13,25 @@ noncomputable section
 a linear form in the first factor and a linear form in the second, times a fixed
 quaternion. The tensor rank is the least such `n`. -/
 def HasDecomposition (R : Type*) [CommRing R] (n : ℕ) : Prop :=
-  ∃ (a b : Fin n → ℍ[R] →ₗ[R] R) (c : Fin n → ℍ[R]),
-    ∀ x y : ℍ[R], x * y = ∑ t, (a t x * b t y) • c t
+  HasTensorDecomposition R (fun x y : ℍ[R] => x * y) n
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-/-- The coordinates of a quaternion in the order 1, i, j, k, as a linear equivalence. -/
-abbrev tuple (F : Type*) [Field F] : ℍ[F] ≃ₗ[F] Vec 4 F :=
-  QuaternionAlgebra.linearEquivTuple (-1) 0 (-1)
+theorem HasDecomposition.iff_formula :
+    HasDecomposition F n ↔ Nonempty (Formula (hamilton (F := F)) n) :=
+  (HasTensorDecomposition.iff_of_equiv (f := fun x y : ℍ[F] => x * y) (g := hamilton)
+    (tuple F) (tuple F) (tuple F) fun x y => (hamilton_eq_mul x y).symm).trans
+      hasTensorDecomposition_iff_formula
 
-private theorem form_apply (φ : ℍ[F] →ₗ[F] F) (v : Vec 4 F) :
-    pairing (fun i => φ ((tuple F).symm (axis i))) v = φ ((tuple F).symm v) := by
-  have h := LinearMap.pi_apply_eq_sum_univ (φ ∘ₗ (tuple F).symm.toLinearMap) v
-  simp only [LinearMap.coe_comp, Function.comp_apply, smul_eq_mul] at h
-  refine Eq.trans ?_ h.symm
-  rw [pairing]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+/-- A decomposition in coordinates gives one on quaternions. -/
+theorem HasDecomposition.of_formula (d : Formula (hamilton (F := F)) n) :
+    HasDecomposition F n :=
+  iff_formula.mpr ⟨d⟩
 
-private theorem tuple_mul (x y : Vec 4 F) : tuple F ((tuple F).symm x * (tuple F).symm y) = hamilton x y := by
-  have hx : equivTuple F ((tuple F).symm x) = x := (tuple F).apply_symm_apply x
-  have hy : equivTuple F ((tuple F).symm y) = y := (tuple F).apply_symm_apply y
-  have h := hamilton_eq_mul ((tuple F).symm x) ((tuple F).symm y)
-  rw [hx, hy] at h
-  exact h.symm
-
-/-- A decomposition in coordinates is a decomposition of the product of quaternions. -/
-theorem HasDecomposition.of_formula (d : Formula (hamilton (F := F)) n) : HasDecomposition F n := by
-  refine ⟨fun t => innerLin (d.a t) ∘ₗ (tuple F).toLinearMap, fun t => innerLin (d.b t) ∘ₗ (tuple F).toLinearMap,
-    fun t => (tuple F).symm (d.c t), fun x y => (tuple F).injective ?_⟩
-  funext k
-  have e := d.eval (tuple F x) (tuple F y) k
-  have hm := tuple_mul (tuple F x) (tuple F y)
-  simp only [LinearEquiv.symm_apply_apply] at hm
-  rw [hm, ← e, map_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun t _ => ?_
-  rw [map_smul, LinearEquiv.apply_symm_apply]
-  rfl
-
-/-- A decomposition of the product of quaternions is one in coordinates. -/
+/-- Any decomposition on quaternions gives one in coordinates. -/
 theorem HasDecomposition.formula (h : HasDecomposition F n) :
-    Nonempty (Formula (hamilton (F := F)) n) := by
-  obtain ⟨a, b, c, h⟩ := h
-  refine ⟨⟨fun t i => a t ((tuple F).symm (axis i)), fun t i => b t ((tuple F).symm (axis i)),
-    fun t => tuple F (c t), fun x y k => ?_⟩⟩
-  simp only [form_apply]
-  have e := congrArg (fun q => tuple F q k) (h ((tuple F).symm x) ((tuple F).symm y))
-  simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at e
-  rw [← tuple_mul, e]
+    Nonempty (Formula (hamilton (F := F)) n) :=
+  iff_formula.mp h
 
 /-- Eight terms suffice over every field of characteristic zero. -/
 theorem hasDecomposition_eight [CharZero F] : HasDecomposition F 8 :=
@@ -81,6 +51,49 @@ theorem tensorRank_ordered (F : Type*) [Field F] [LinearOrder F] [IsStrictOrdere
 /-- The tensor rank of the multiplication of the real quaternions is eight. -/
 theorem tensorRank_real : IsLeast {n | HasDecomposition ℝ n} 8 :=
   tensorRank_ordered ℝ
+
+/-- Over the complex numbers five terms suffice for the joint pure product. -/
+theorem pureProduct_tensorRank_complex : HasTensorRank ℂ (pureProduct (F := ℂ)) 5 :=
+  pureProduct_tensorRank_of_sum_sq ℂ ⟨Complex.I, 0, by simp [Complex.I_sq]⟩
+
+open scoped Classical in
+/-- All five basic bilinear operations over an arbitrary coefficient field.
+The pure product and the commutator are the two ranks that depend on the field. -/
+theorem tensorRanks_field (F : Type*) [Field F] :
+    HasTensorRank F (pureCross (F := F)) 5 ∧
+    HasTensorRank F (pureDot (F := F)) 3 ∧
+    HasTensorRank F (pureProduct (F := F))
+      (if (2 : F) ≠ 0 ∧ ∃ u v : F, u ^ 2 + v ^ 2 = -1 then 5 else 6) ∧
+    HasTensorRank F (quaternionCommutator (F := F)) (if (2 : F) = 0 then 0 else 5) ∧
+    HasTensorRank F (quaternionDot (F := F)) 4 := by
+  refine ⟨pureCross_tensorRank F, pureDot_tensorRank F, pureProduct_tensorRank_field F, ?_,
+    quaternionDot_tensorRank F⟩
+  split
+  next h => exact (commutator_tensorRank_of_two_eq_zero F h).of_iff quaternionCommutator_iff
+  next h =>
+    let : NeZero (2 : F) := ⟨h⟩
+    exact quaternionCommutator_tensorRank F
+
+/-- The six bilinear tensor ranks over an ordered field. -/
+theorem tensorRanks_ordered (F : Type*) [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
+    HasTensorRank F (fun x y : ℍ[F] => x * y) 8 ∧
+    HasTensorRank F (pureCross (F := F)) 5 ∧
+    HasTensorRank F (pureDot (F := F)) 3 ∧
+    HasTensorRank F (pureProduct (F := F)) 6 ∧
+    HasTensorRank F (quaternionCommutator (F := F)) 5 ∧
+    HasTensorRank F (quaternionDot (F := F)) 4 :=
+  ⟨tensorRank_ordered F, pureCross_tensorRank F, pureDot_tensorRank F,
+    pureProduct_tensorRank F, quaternionCommutator_tensorRank F, quaternionDot_tensorRank F⟩
+
+/-- The six bilinear tensor ranks over the real numbers. -/
+theorem tensorRanks_real :
+    HasTensorRank ℝ (fun x y : ℍ[ℝ] => x * y) 8 ∧
+    HasTensorRank ℝ (pureCross (F := ℝ)) 5 ∧
+    HasTensorRank ℝ (pureDot (F := ℝ)) 3 ∧
+    HasTensorRank ℝ (pureProduct (F := ℝ)) 6 ∧
+    HasTensorRank ℝ (quaternionCommutator (F := ℝ)) 5 ∧
+    HasTensorRank ℝ (quaternionDot (F := ℝ)) 4 :=
+  tensorRanks_ordered ℝ
 
 end
 end QuaternionComplexity

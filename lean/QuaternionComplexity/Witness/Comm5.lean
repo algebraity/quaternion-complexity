@@ -64,14 +64,14 @@ private theorem comm5_eval (x : Vec 4 F) (y : Vec 4 F) :
   fin_cases k
   all_goals rfl
 
-theorem comm5_correct [CharZero F] (x : Vec 4 F) (y : Vec 4 F) :
+theorem comm5_correct (x : Vec 4 F) (y : Vec 4 F) :
     comm5.run x y = commutator x y := by
   rw [comm5_eval]
   funext k
   fin_cases k
   all_goals (norm_num [comm5Eval, commutator, im, hamilton]; all_goals ring)
 
-theorem comm5_attains (F : Type*) [Field F] [CharZero F] :
+theorem comm5_attains (F : Type*) [Field F] :
     BilinearAt (commutator (F := F)) 5 8 :=
   ⟨2, 2, 4, comm5, rfl, comm5_correct⟩
 

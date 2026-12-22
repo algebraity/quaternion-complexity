@@ -46,14 +46,14 @@ private theorem dot3_eval (x : Vec 3 F) (y : Vec 3 F) :
   fin_cases k
   all_goals rfl
 
-theorem dot3_correct [CharZero F] (x : Vec 3 F) (y : Vec 3 F) :
+theorem dot3_correct (x : Vec 3 F) (y : Vec 3 F) :
     dot3.run x y = dot x y := by
   rw [dot3_eval]
   funext k
   fin_cases k
   all_goals (norm_num [dot3Eval, dot, pairing, Fin.sum_univ_succ]; all_goals ring)
 
-theorem dot3_attains (F : Type*) [Field F] [CharZero F] :
+theorem dot3_attains (F : Type*) [Field F] :
     BilinearAt (dot (F := F) (n := 3)) 3 2 :=
   ⟨0, 0, 2, dot3, rfl, dot3_correct⟩
 

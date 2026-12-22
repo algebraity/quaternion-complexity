@@ -51,14 +51,14 @@ private theorem cross6_eval (x : Vec 3 F) (y : Vec 3 F) :
   fin_cases k
   all_goals rfl
 
-theorem cross6_correct [CharZero F] (x : Vec 3 F) (y : Vec 3 F) :
+theorem cross6_correct (x : Vec 3 F) (y : Vec 3 F) :
     cross6.run x y = cross x y := by
   rw [cross6_eval]
   funext k
   fin_cases k
   all_goals (norm_num [cross6Eval, cross]; all_goals ring)
 
-theorem cross6_attains (F : Type*) [Field F] [CharZero F] :
+theorem cross6_attains (F : Type*) [Field F] :
     BilinearAt (cross (F := F)) 6 3 :=
   ⟨0, 0, 3, cross6, rfl, cross6_correct⟩
 

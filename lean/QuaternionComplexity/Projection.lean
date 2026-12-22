@@ -6,38 +6,53 @@ noncomputable section
 namespace QuaternionComplexity
 open Submodule Module
 
-theorem compress {V W ι : Type} [AddCommGroup V] [Module ℚ V] [AddCommGroup W] [Module ℚ W]
-    [Fintype ι] {d : ℕ} (p : V →ₗ[ℚ] W) (v : ι → V) (u : Fin d → V)
-    (hu : LinearIndependent ℚ u) (he : ∀ i, p (u i) = 0)
-    (hs : ∀ i, u i ∈ span ℚ (Set.range v)) {y : V} (hy : y ∈ span ℚ (Set.range v)) :
-    ∃ k, k+d ≤ Fintype.card ι ∧ ∃ (f : Fin k → ι) (c : Fin k → ℚ),
-      ∑ i, c i • p (v (f i)) = p y := by
+section
+variable {F : Type*} [Field F] {V W ι : Type*}
+    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    [Fintype ι] {d : ℕ} (p : V →ₗ[F] W) (v : ι → V) (u : Fin d → V)
+    (hu : LinearIndependent F u) (he : ∀ i, p (u i) = 0)
+    (hs : ∀ i, u i ∈ span F (Set.range v))
+include hu he hs
+
+/-- If a projection kills `d` independent outputs, a single subfamily with at
+least `d` fewer terms spans all the projected outputs. -/
+theorem compress_family :
+    ∃ k, k+d ≤ Fintype.card ι ∧ ∃ f : Fin k → ι,
+      ∀ y ∈ span F (Set.range v), ∃ c : Fin k → F, ∑ i, c i • p (v (f i)) = p y := by
   classical
-  let U := span ℚ (Set.range v)
-  have : Module.Finite ℚ U := Module.Finite.span_of_finite ℚ (Set.finite_range v)
+  let U := span F (Set.range v)
+  have : Module.Finite F U := Module.Finite.span_of_finite F (Set.finite_range v)
   let q := p.domRestrict U
-  have hc : finrank ℚ U ≤ Fintype.card ι := finrank_range_le_card v
+  have hc : finrank F U ≤ Fintype.card ι := finrank_range_le_card v
   let vk : Fin d → LinearMap.ker q :=
     fun i => ⟨⟨u i,hs i⟩, LinearMap.mem_ker.mpr (he i)⟩
-  have hli : LinearIndependent ℚ vk :=
+  have hli : LinearIndependent F vk :=
     LinearIndependent.of_comp (U.subtype.comp (LinearMap.ker q).subtype) hu
-  have hd : d ≤ finrank ℚ (LinearMap.ker q) := by
+  have hd : d ≤ finrank F (LinearMap.ker q) := by
     simpa only [Fintype.card_fin] using hli.fintype_card_le_finrank
   have hdim := q.finrank_range_add_finrank_ker
-  have hr : LinearMap.range q = span ℚ (Set.range (p ∘ v)) := by
+  have hr : LinearMap.range q = span F (Set.range (p ∘ v)) := by
     rw [show q = p.domRestrict U from rfl, LinearMap.range_domRestrict]
     simp only [U,map_span,Set.range_comp]
-  obtain ⟨κ,a,ha,hsp,hind⟩ := exists_linearIndependent' ℚ (p ∘ v)
+  obtain ⟨κ,a,ha,hsp,hind⟩ := exists_linearIndependent' F (p ∘ v)
   let : Fintype κ := Fintype.ofInjective a ha
-  have hf : finrank ℚ (LinearMap.range q) = Fintype.card κ := by
+  have hf : finrank F (LinearMap.range q) = Fintype.card κ := by
     rw [hr,← hsp,finrank_span_eq_card hind]
-  have hs' : p y ∈ span ℚ (Set.range ((p ∘ v) ∘ a)) := by
+  let e := (Fintype.equivFin κ).symm
+  refine ⟨Fintype.card κ,by omega,a ∘ e,fun y hy => ?_⟩
+  have hs' : p y ∈ span F (Set.range ((p ∘ v) ∘ a)) := by
     rw [hsp,← hr]
     exact ⟨⟨y,hy⟩,rfl⟩
-  obtain ⟨c,hc'⟩ := (mem_span_range_iff_exists_fun ℚ).mp hs'
-  let e := (Fintype.equivFin κ).symm
-  refine ⟨Fintype.card κ,by omega,a ∘ e,c ∘ e,?_⟩
+  obtain ⟨c,hc'⟩ := (mem_span_range_iff_exists_fun F).mp hs'
+  refine ⟨c ∘ e,?_⟩
   exact (Equiv.sum_comp e (fun i => c i • p (v (a i)))).trans hc'
+
+theorem compress {y : V} (hy : y ∈ span F (Set.range v)) :
+    ∃ k, k+d ≤ Fintype.card ι ∧ ∃ (f : Fin k → ι) (c : Fin k → F),
+      ∑ i, c i • p (v (f i)) = p y := by
+  obtain ⟨k, hk, f, hf⟩ := compress_family p v u hu he hs
+  exact ⟨k, hk, f, hf y hy⟩
+end
 
 variable {n m : ℕ} {z : Pol n → Prop} {S : Set (Pol n)} {G P : Finset (Pol n)}
 

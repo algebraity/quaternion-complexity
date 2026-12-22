@@ -51,14 +51,14 @@ private theorem comm6_eval (x : Vec 4 F) (y : Vec 4 F) :
   fin_cases k
   all_goals rfl
 
-theorem comm6_correct [CharZero F] (x : Vec 4 F) (y : Vec 4 F) :
+theorem comm6_correct (x : Vec 4 F) (y : Vec 4 F) :
     comm6.run x y = commutator x y := by
   rw [comm6_eval]
   funext k
   fin_cases k
   all_goals (norm_num [comm6Eval, commutator, im, hamilton]; all_goals ring)
 
-theorem comm6_attains (F : Type*) [Field F] [CharZero F] :
+theorem comm6_attains (F : Type*) [Field F] :
     BilinearAt (commutator (F := F)) 6 3 :=
   ⟨0, 0, 3, comm6, rfl, comm6_correct⟩
 

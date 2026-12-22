@@ -67,14 +67,14 @@ private theorem imag8_eval (x : Vec 3 F) (y : Vec 3 F) :
   fin_cases k
   all_goals rfl
 
-theorem imag8_correct [CharZero F] (x : Vec 3 F) (y : Vec 3 F) :
+theorem imag8_correct (x : Vec 3 F) (y : Vec 3 F) :
     imag8.run x y = imagProduct x y := by
   rw [imag8_eval]
   funext k
   fin_cases k
   all_goals (norm_num [imag8Eval, imagProduct, hamilton, pureQ]; all_goals ring)
 
-theorem imag8_attains (F : Type*) [Field F] [CharZero F] :
+theorem imag8_attains (F : Type*) [Field F] :
     BilinearAt (imagProduct (F := F)) 8 8 :=
   ⟨1, 1, 6, imag8, rfl, imag8_correct⟩
 

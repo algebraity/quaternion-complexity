@@ -6,7 +6,7 @@ import QuaternionComplexity.Witness.Comm5
 import QuaternionComplexity.Witness.Comm6
 
 namespace QuaternionComplexity
-variable {n p g l r q : ℕ} {F : Type*} [Field F] [CharZero F]
+variable {n p g l r q : ℕ} {F : Type*} [Field F]
 
 namespace Cross
 
@@ -33,29 +33,32 @@ theorem im_count {a : Fin n → Vec 4 ℚ} (h : Supply a l) (h₂ : 2 ≤ n)
   | zero => left; funext j; simp [basis,im,(Fin.succ_pos j).ne]
   | succ i => right; exact ⟨i,by funext j; simp [basis,im]⟩
 
-theorem pairing_pure (x : Vec 4 ℚ) (y : Vec 3 ℚ) :
+theorem pairing_pure (x : Vec 4 F) (y : Vec 3 F) :
     pairing x (pureQ y) = pairing (im x) y := by
   simp [pairing,Fin.sum_univ_succ,im,pureQ]
 
-theorem comm_eq (x y : Vec 3 ℚ) (k : Fin 3) :
+theorem comm_eq (x y : Vec 3 F) (k : Fin 3) :
     commutator (pureQ x) (pureQ y) k = 2 * cross x y k := by
   rw [commutator,commutator_eq]
   fin_cases k <;> simp [im,pureQ,cross]
 
-def ofComm (d : Formula (commutator (F := ℚ)) n) : Directions ℚ n where
+/-- Restrict to pure inputs and divide the output by two. -/
+def ofComm [NeZero (2 : F)] (d : Formula (commutator (F := F)) n) : Directions F n where
   a i := im (d.a i)
   b i := im (d.b i)
-  c i := (1/2 : ℚ) • d.c i
+  c i := (1/2 : F) • d.c i
   eval x y k := by
     have h := d.eval (pureQ x) (pureQ y) k
     simp only [pairing_pure,comm_eq] at h
     calc
-      _ = (1/2 : ℚ) * ∑ i, pairing (im (d.a i)) x * pairing (im (d.b i)) y * d.c i k := by
+      _ = (1/2 : F) * ∑ i, pairing (im (d.a i)) x * pairing (im (d.b i)) y * d.c i k := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl (fun i _ => by rw [Pi.smul_apply,smul_eq_mul]; ring)
-      _ = _ := by rw [h]; ring
+      _ = _ := by rw [h, ← mul_assoc, one_div, inv_mul_cancel₀ (NeZero.ne _), one_mul]
 
 end Cross
+
+variable [CharZero F]
 
 theorem cross_bounds (h : BilinearAt (cross (F := F)) p g) :
     (5 ≤ p ∧ 8 ≤ g) ∨ (6 ≤ p ∧ 3 ≤ g) := by

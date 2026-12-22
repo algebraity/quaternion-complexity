@@ -75,14 +75,14 @@ private theorem imag6_eval (x : Vec 3 F) (y : Vec 3 F) :
   fin_cases k
   all_goals rfl
 
-theorem imag6_correct [CharZero F] (x : Vec 3 F) (y : Vec 3 F) :
+theorem imag6_correct (x : Vec 3 F) (y : Vec 3 F) :
     imag6.run x y = imagProduct x y := by
   rw [imag6_eval]
   funext k
   fin_cases k
   all_goals (norm_num [imag6Eval, imagProduct, hamilton, pureQ]; all_goals ring)
 
-theorem imag6_attains (F : Type*) [Field F] [CharZero F] :
+theorem imag6_attains (F : Type*) [Field F] :
     BilinearAt (imagProduct (F := F)) 6 13 :=
   ⟨3, 4, 6, imag6, rfl, imag6_correct⟩
 

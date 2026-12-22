@@ -64,14 +64,14 @@ private theorem cross5_eval (x : Vec 3 F) (y : Vec 3 F) :
   fin_cases k
   all_goals rfl
 
-theorem cross5_correct [CharZero F] (x : Vec 3 F) (y : Vec 3 F) :
+theorem cross5_correct (x : Vec 3 F) (y : Vec 3 F) :
     cross5.run x y = cross x y := by
   rw [cross5_eval]
   funext k
   fin_cases k
   all_goals (norm_num [cross5Eval, cross]; all_goals ring)
 
-theorem cross5_attains (F : Type*) [Field F] [CharZero F] :
+theorem cross5_attains (F : Type*) [Field F] :
     BilinearAt (cross (F := F)) 5 8 :=
   ⟨2, 2, 4, cross5, rfl, cross5_correct⟩
 

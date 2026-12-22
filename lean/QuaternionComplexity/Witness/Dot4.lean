@@ -49,14 +49,14 @@ private theorem dot4_eval (x : Vec 4 F) (y : Vec 4 F) :
   fin_cases k
   all_goals rfl
 
-theorem dot4_correct [CharZero F] (x : Vec 4 F) (y : Vec 4 F) :
+theorem dot4_correct (x : Vec 4 F) (y : Vec 4 F) :
     dot4.run x y = dot x y := by
   rw [dot4_eval]
   funext k
   fin_cases k
   all_goals (norm_num [dot4Eval, dot, pairing, Fin.sum_univ_succ]; all_goals ring)
 
-theorem dot4_attains (F : Type*) [Field F] [CharZero F] :
+theorem dot4_attains (F : Type*) [Field F] :
     BilinearAt (dot (F := F) (n := 4)) 4 3 :=
   ⟨0, 0, 3, dot4, rfl, dot4_correct⟩
 
